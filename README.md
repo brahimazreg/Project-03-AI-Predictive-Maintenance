@@ -205,17 +205,11 @@ The current test suite checks:
 - Feature preprocessing
 - Prediction function behavior
 
-## Limitations and Future Improvements
+## deployment :
 
-Potential future improvements include:
+https://project-03-ai-predictive-maintenance-7zsv4nd5fsbk2mrptqff7a.streamlit.app/ 
 
-- Hyperparameter optimization
-- Probability calibration
-- Classification threshold optimization
-- Additional model evaluation
-- Model explainability using SHAP
-- Improved monitoring and maintenance recommendations
-- Deployment to a cloud environment
+
 
 **Important:** This project is an educational machine learning prototype. Predictions are decision-support estimates and should not replace professional engineering inspections or established maintenance procedures.
 
@@ -223,4 +217,3 @@ Potential future improvements include:
 
 **Brahim Azreg**
 
-GitHub: [@brahimazreg](https://github.com/brahimazreg)
