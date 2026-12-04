@@ -1,95 +1,135 @@
 # Project 03 – AI Predictive Maintenance for Oil & Gas Equipment
 
-## Progress Report – MLOps & Monitoring Upgrade
+## Daily Progress Report – December 4, 2026
 
-**Date:** 04 December 2026
+### 1. MLOps Upgrade
 
-**Current status:** Core project completed and deployed. MLOps upgrade initiated.
+Started upgrading the existing predictive maintenance project with MLOps capabilities while preserving the original model and deployed Streamlit application.
 
-### 1. Completed milestones
+**MLflow Experiment Tracking**
+- Installed MLflow 3.18.0 using `uv`.
+- Configured MLflow with a local SQLite tracking database.
+- Created the experiment `Predictive_Maintenance_XGBoost`.
+- Logged model parameters, training metrics, and classification reports.
+- Compared XGBoost experiments using 200 and 300 estimators.
+- Logged trained models in MLflow.
 
-- Exploratory Data Analysis (EDA).
-- Data preprocessing and feature engineering.
-- Machine learning model training and comparison.
-- XGBoost model training with class balancing.
-- Model saved as `Xgboost__balanced.pkl`.
-- Prediction pipeline implemented.
-- Automated tests successfully executed (2/2 passed).
-- Streamlit application developed.
-- Application successfully deployed on Streamlit Community Cloud.
-- Tested three prediction scenarios:
-  - 0.00% – Machine Operating Normally.
-  - 0.16% – Machine Operating Normally.
-  - 100.00% – Machine Failure Predicted.
-- Deployment URL added to README.
-- Trained model included in the public GitHub repository.
+**MLflow Model Registry**
+- Created the registered model `PredictiveMaintenanceModel`.
+- Successfully registered version 1 (300-tree XGBoost candidate).
+- Verified that version 1 has status `READY`.
+- Kept the original 200-tree model for the existing deployed application.
+- No production model promotion has been performed.
 
-### 2. Project links
+### 2. Prediction Monitoring
 
-**GitHub repository:**
-https://github.com/brahimazreg/Project-03-AI-Predictive-Maintenance
+Implemented an initial prediction monitoring system.
 
-**Live Streamlit application:**
-https://project-03-ai-predictive-maintenance-7zsv4nd5fsbk2mrptqff7a.streamlit.app/
+Created:
+`src/monitoring/prediction_logger.py`
 
-### 3. New objective: MLOps and model monitoring
+Features:
+- Records prediction timestamps in UTC.
+- Stores machine input measurements.
+- Records predicted machine failure class.
+- Stores failure probability.
+- Records the model filename.
+- Automatically creates the monitoring directory and CSV file.
 
-Upgrade the existing project into an end-to-end ML engineering project while preserving the working application and existing architecture.
+Monitoring log:
+`data/monitoring/prediction_logs.csv`
 
-Planned technologies:
+### 3. Streamlit Monitoring Dashboard
 
-- MLflow – Experiment tracking and model versioning.
-- GitHub Actions – Automated testing and CI/CD.
-- Evidently AI – Data drift and model monitoring.
-- Streamlit – Monitoring dashboard.
-- Docker – Reproducible application environment.
+Updated:
+`src/app/streamlit_app.py`
 
-### 4. Implementation roadmap
+Added a Monitoring page displaying:
+- Total predictions.
+- Normal predictions.
+- Failure predictions.
+- Average failure probability.
+- Failure probability over time.
+- Prediction distribution.
+- Recent prediction records.
 
-| Phase | Objective | Status |
-|---|---|---|
-| 1 | MLflow experiment tracking | Not started |
-| 2 | Model versioning and reproducible training | Not started |
-| 3 | GitHub Actions CI/CD | Not started |
-| 4 | Data drift and prediction monitoring | Not started |
-| 5 | Monitoring dashboard in Streamlit | Not started |
-| 6 | Docker integration | Not started |
-| 7 | Documentation and final validation | Not started |
+Successfully tested the dashboard locally with four prediction records.
 
-### 5. Current development status
+**Important:** Recorded predictions are model outputs, not confirmed real-world machine failures.
 
-- Existing application: Working.
-- Existing XGBoost model: Available.
-- Existing automated tests: 2/2 passed.
-- GitHub repository: Public.
-- Streamlit deployment: Working.
-- MLOps integration: Not yet implemented.
-- Monitoring integration: Not yet implemented.
+### 4. Testing
 
-### 6. Git safety and development workflow
+Executed:
 
-The MLOps upgrade will be developed on a separate Git branch:
+`uv run pytest -v`
+
+Result:
+- `tests/test_prediction.py` – PASSED
+- `tests/test_preprocessing.py` – PASSED
+
+**Total: 2 tests passed in 2.33 seconds.**
+
+### 5. Git and GitHub
+
+Created and worked on the feature branch:
 
 `feature/mlops-upgrade`
 
-The `main` branch will remain the stable version of the working application.
+Commit:
+- Hash: `f3f0a25`
+- Message: `Add MLflow and prediction monitoring`
 
-Changes will be tested before merging into `main`.
+Successfully pushed the branch to GitHub.
 
-### 7. Immediate next steps
+Repository:
+https://github.com/brahimazreg/Project-03-AI-Predictive-Maintenance
 
-1. Check Git status and current branch.
-2. Create the `feature/mlops-upgrade` branch.
-3. Inspect the existing `pyproject.toml`.
-4. Inspect `src/models/train_model.py`.
-5. Inspect `src/models/xgboost_model.py`.
-6. Integrate MLflow into the existing training pipeline.
-7. Test the integration before proceeding to Phase 2.
+Pull request:
+https://github.com/brahimazreg/Project-03-AI-Predictive-Maintenance/pull/new/feature/mlops-upgrade
 
-### 8. Important instruction for resuming
+### 6. Current Project Status
 
-Continue from Phase 1 – MLflow experiment tracking.
+| Component | Status |
+|---|---|
+| Exploratory Data Analysis | Complete |
+| Data preprocessing | Complete |
+| Model training and comparison | Complete |
+| XGBoost model | Complete |
+| Model evaluation | Complete |
+| Streamlit application | Deployed |
+| Automated tests | Passing |
+| MLflow experiment tracking | Complete |
+| MLflow Model Registry | Complete |
+| Prediction logging | Complete |
+| Streamlit monitoring dashboard | Complete |
+| Data drift monitoring with Evidently | Future enhancement |
+| GitHub Actions CI/CD | Future enhancement |
+| Docker | Future enhancement |
 
-Preserve the existing project architecture, avoid unnecessary file duplication, and do not modify the stable production application until changes have been tested successfully.
+### 7. Important Technical Notes
 
-Proceed step by step, explaining each modification and providing the exact PowerShell commands required.
+- The deployed Streamlit application continues to use `Xgboost__balanced.pkl` (200 estimators).
+- MLflow Registry version 1 is a 300-estimator candidate and has not been promoted to production.
+- The MLflow SQLite database and local MLflow artifacts are local resources. Preserve `mlflow.db` and `mlruns/` to retain the current local experiment and registry history.
+- Prediction logs are local monitoring data and should not be committed as production records.
+- The `classification_report.txt` file was included in the latest Git commit.
+
+### 8. Next Session – Resume Plan
+
+Resume from the `feature/mlops-upgrade` branch.
+
+Recommended next steps:
+
+1. Review the GitHub pull request.
+2. Merge the MLOps upgrade into `main` when satisfied.
+3. Review and update project documentation and README.
+4. Consider Evidently for data drift monitoring.
+5. Implement GitHub Actions for automated testing.
+6. Consider Docker for reproducible deployment.
+7. Keep the existing production model unchanged until a candidate is properly validated.
+
+### 9. Final Achievement
+
+The project now includes a deployed predictive maintenance application, MLflow experiment tracking, model registration, prediction logging, and a Streamlit monitoring dashboard.
+
+The core project and initial MLOps upgrade are functional. Further monitoring and automation improvements are planned for future sessions.
