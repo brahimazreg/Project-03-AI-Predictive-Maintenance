@@ -28,5 +28,8 @@ Thumbs.db
 *.pkl
 *.joblib
 
+# Include the trained model required by the Streamlit application
+!src/models/Xgboost__balanced.pkl
+
 # Logs
 *.log
