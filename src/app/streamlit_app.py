@@ -1,12 +1,15 @@
 import sys
 from pathlib import Path
 
+# Add project root to Python path BEFORE importing src modules
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(PROJECT_ROOT))
 
 import streamlit as st
+import pandas as pd
 
 from src.models.predict import load_model, predict_failure
+from src.monitoring.prediction_logger import log_prediction, LOG_FILE
 
 
 # Page configuration
@@ -33,7 +36,7 @@ st.sidebar.title("Navigation")
 
 page = st.sidebar.radio(
     "Select a page",
-    ["Home", "Machine Prediction"]
+    ["Home", "Machine Prediction", "Monitoring"]
 )
 
 
@@ -136,6 +139,12 @@ elif page == "Machine Prediction":
             machine_data
         )
 
+        log_prediction(
+            machine_data,
+            prediction,
+            probability
+        )
+
         st.divider()
 
         st.subheader("Prediction Results")
@@ -152,3 +161,86 @@ elif page == "Machine Prediction":
             )
         else:
             st.success("Machine Operating Normally")
+# MONITORING PAGE
+elif page == "Monitoring":
+
+    st.title("Prediction Monitoring Dashboard")
+
+    st.write(
+        "Monitor recorded machine predictions and failure probabilities."
+    )
+
+    if not LOG_FILE.exists():
+
+        st.info("No prediction records available yet. Make a prediction first.")
+
+    else:
+
+        df = pd.read_csv(LOG_FILE)
+
+        if df.empty:
+
+            st.info("No prediction records available yet.")
+
+        else:
+
+            df["timestamp"] = pd.to_datetime(
+                df["timestamp"],
+                utc=True
+            )
+
+            total_predictions = len(df)
+            failure_predictions = int((df["prediction"] == 1).sum())
+            normal_predictions = int((df["prediction"] == 0).sum())
+            average_probability = df["failure_probability"].mean()
+
+            st.subheader("Monitoring Overview")
+
+            col1, col2, col3, col4 = st.columns(4)
+
+            col1.metric("Total Predictions", total_predictions)
+            col2.metric("Normal Predictions", normal_predictions)
+            col3.metric("Failure Predictions", failure_predictions)
+            col4.metric(
+                "Average Failure Probability",
+                f"{average_probability:.2%}"
+            )
+
+            st.divider()
+
+            st.subheader("Failure Probability Over Time")
+
+            probability_chart = (
+                df.sort_values("timestamp")
+                .set_index("timestamp")[["failure_probability"]]
+            )
+
+            st.line_chart(probability_chart)
+
+            st.divider()
+
+            st.subheader("Prediction Distribution")
+
+            prediction_counts = pd.Series({
+                "Normal": normal_predictions,
+                "Failure Predicted": failure_predictions
+            })
+
+            st.bar_chart(prediction_counts)
+
+            st.divider()
+
+            st.subheader("Recent Prediction Records")
+
+            st.dataframe(
+                df.sort_values(
+                    "timestamp",
+                    ascending=False
+                ),
+                use_container_width=True
+            )
+
+            st.caption(
+                "Failure predictions are model outputs, not confirmed "
+                "real-world equipment failures."
+            )

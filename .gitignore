@@ -33,3 +33,17 @@ Thumbs.db
 
 # Logs
 *.log
+
+# MLflow experiment tracking
+mlruns/
+mlartifacts/
+
+# MLflow tracking
+mlruns/
+mlartifacts/
+mlflow.db
+mlflow.db-*
+
+
+
+data/monitoring/
